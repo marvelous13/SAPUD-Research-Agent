@@ -7,11 +7,15 @@ Runs strictly in SHADOW_RADAR_ONLY mode unless explicitly armed by an operator.
 from __future__ import annotations
 
 import json
+import logging
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 BKK_TZ = timezone(timedelta(hours=7))
 HEADERS = {"User-Agent": "SAPUD-MacroRadar/1.0"}
@@ -68,8 +72,8 @@ def collect_radar(cache_path: Path | None = None, cache_ttl_sec: int = 600) -> d
         lines = [ln.strip() for ln in raw_lines if ln.strip() and not ln.startswith("DATE")]
         if lines:
             vix_val = round(float(lines[-1].split(",")[4]), 2)
-    except Exception:
-        pass
+    except (urllib.error.URLError, ValueError, IndexError, OSError) as exc:
+        logger.warning("CBOE VIX feed unavailable: %s", exc)
 
     events: list[dict[str, Any]] = []
     now_bkk = datetime.now(BKK_TZ)
@@ -87,11 +91,11 @@ def collect_radar(cache_path: Path | None = None, cache_ttl_sec: int = 600) -> d
                 "is_red": impact == "High",
                 "time_bkk": dt_bkk.strftime("%Y-%m-%d %H:%M"),
                 "ts_utc": int(dt_bkk.timestamp()),
-                "mins_away": int(round((dt_bkk - now_bkk).total_seconds() / 60.0)),
+                "mins_away": round((dt_bkk - now_bkk).total_seconds() / 60.0),
             })
         events.sort(key=lambda x: x["ts_utc"])
-    except Exception:
-        pass
+    except (urllib.error.URLError, ValueError, KeyError, OSError) as exc:
+        logger.warning("ForexFactory calendar feed unavailable: %s", exc)
 
     state = compute_alert_state(vix_val, events)
     payload = {

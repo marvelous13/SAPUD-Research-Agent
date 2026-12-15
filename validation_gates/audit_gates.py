@@ -13,8 +13,8 @@ any strategy can be promoted to live execution. Catches common LLM failure modes
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
 
 import numpy as np
 
@@ -112,16 +112,12 @@ def evaluate_portfolio_overlap(
         idx = np.searchsorted(ex, cand)
         matched = 0
         for i, pos in enumerate(idx):
-            hit = False
-            if pos < ex.size and abs(int(ex[pos]) - int(cand[i])) <= window_seconds:
-                hit = True
-            elif pos > 0 and abs(int(ex[pos - 1]) - int(cand[i])) <= window_seconds:
-                hit = True
-            if hit:
+            hit_right = pos < ex.size and abs(int(ex[pos]) - int(cand[i])) <= window_seconds
+            hit_left = pos > 0 and abs(int(ex[pos - 1]) - int(cand[i])) <= window_seconds
+            if hit_right or hit_left:
                 matched += 1
         ratio = matched / len(cand)
-        if ratio > max_ov:
-            max_ov = ratio
+        max_ov = max(max_ov, ratio)
     return round(float(max_ov), 4)
 
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -33,7 +33,7 @@ class TCALogger:
                     "signal_price", "fill_price", "entry_slip_usd", "spread_usd", "latency_ms",
                 ])
             w.writerow([
-                datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S"),
                 ticket, magic, symbol, side, volume,
                 round(signal_price, 5), round(fill_price, 5),
                 round(slip, 5), round(spread_usd, 5), round(latency_ms, 2),

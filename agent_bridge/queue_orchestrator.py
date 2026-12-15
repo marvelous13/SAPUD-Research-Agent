@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Callable
 
 
 @dataclass
@@ -69,7 +69,7 @@ class AgentTaskQueue:
                 elapsed_sec=round(time.perf_counter() - t0, 3),
             )
             task.status = "DONE"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — isolate arbitrary agent runner failures into TaskResult
             res = TaskResult(
                 task_id=task.task_id,
                 ok=False,

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +65,7 @@ class CausalKERRegimeRouter:
         h1_ker = compute_ker(h1_closes, self.h1_period)
         trend_open = (h4_ker >= self.threshold) or (h1_ker >= self.threshold)
 
-        now_utc = datetime.now(timezone.utc)
+        now_utc = datetime.now(UTC)
         now_bkk = now_utc + timedelta(hours=7)
         state = {
             "updated_at_utc": now_utc.strftime("%Y-%m-%d %H:%M:%S"),
