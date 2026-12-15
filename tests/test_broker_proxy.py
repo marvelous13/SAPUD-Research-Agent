@@ -116,17 +116,19 @@ def test_digit_agnostic_spread_guard_2digit_and_3digit() -> None:
 def test_proxy_blocks_account_mismatch_unlisted_magic_and_dry_run() -> None:
     raw_bad = MockBrokerIPC(login=999999)
     proxy_bad = BrokerProxyAdapter(raw_bad, _base_config("LIVE_ARMED"))
-    res = proxy_bad.order_send({"action": 1, "symbol": "XAUUSD", "magic": 1001, "type": 0, "price": 3700.2, "volume": 0.1})
+    req_aw = {"action": 1, "symbol": "XAUUSD", "magic": 1001, "type": 0, "price": 3700.2, "volume": 0.1}
+    res = proxy_bad.order_send(req_aw)
     assert "BLOCKED_ACCOUNT_MISMATCH" in res.comment
     assert len(raw_bad.sent_requests) == 0
 
     raw_ok = MockBrokerIPC()
     proxy_ok = BrokerProxyAdapter(raw_ok, _base_config("LIVE_ARMED"))
-    res_wl = proxy_ok.order_send({"action": 1, "symbol": "XAUUSD", "magic": 7777, "type": 0, "price": 3700.2, "volume": 0.1})
+    req_bad_wl = {"action": 1, "symbol": "XAUUSD", "magic": 7777, "type": 0, "price": 3700.2, "volume": 0.1}
+    res_wl = proxy_ok.order_send(req_bad_wl)
     assert "BLOCKED_NOT_IN_WHITELIST" in res_wl.comment
 
     proxy_dry = BrokerProxyAdapter(raw_ok, _base_config("DRY_RUN_LOCKED"))
-    res_dry = proxy_dry.order_send({"action": 1, "symbol": "XAUUSD", "magic": 1001, "type": 0, "price": 3700.2, "volume": 0.1})
+    res_dry = proxy_dry.order_send(req_aw)
     assert "DRY_RUN_LOCKED" in res_dry.comment
     assert len(raw_ok.sent_requests) == 0
 
@@ -144,7 +146,11 @@ def test_causal_ker_router_uses_closed_bars_and_shadow_logs_sideways(tmp_path: P
     proxy = BrokerProxyAdapter(raw, cfg, ker_router=router, tca_logger=TCALogger(tca_csv))
 
     # Trend-Only must be paused & shadow logged
-    res_trend = proxy.order_send({"action": 1, "symbol": "XAUUSD", "magic": 2001, "type": 0, "price": 3700.2, "sl": 3695.0, "tp": 3710.0, "volume": 0.1})
+    req_tr = {
+        "action": 1, "symbol": "XAUUSD", "magic": 2001, "type": 0,
+        "price": 3700.2, "sl": 3695.0, "tp": 3710.0, "volume": 0.1,
+    }
+    res_trend = proxy.order_send(req_tr)
     assert "BLOCKED_KER_SIDEWAYS" in res_trend.comment
     assert shadow_csv.exists()
     assert router.shadow_paused_count == 1
@@ -152,7 +158,11 @@ def test_causal_ker_router_uses_closed_bars_and_shadow_logs_sideways(tmp_path: P
     assert all(call[2] == 1 for call in raw.copy_calls)
 
     # All-Weather passes & logs millisecond TCA
-    res_aw = proxy.order_send({"action": 1, "symbol": "XAUUSD", "magic": 1001, "type": 0, "price": 3700.2, "sl": 3695.0, "tp": 3710.0, "volume": 0.1})
+    req_aw = {
+        "action": 1, "symbol": "XAUUSD", "magic": 1001, "type": 0,
+        "price": 3700.2, "sl": 3695.0, "tp": 3710.0, "volume": 0.1,
+    }
+    res_aw = proxy.order_send(req_aw)
     assert res_aw.retcode == raw.TRADE_RETCODE_DONE
     assert raw.sent_requests[0]["symbol"] == "XAUUSDc"
     assert tca_csv.exists()

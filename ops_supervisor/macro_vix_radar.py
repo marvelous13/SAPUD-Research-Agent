@@ -64,7 +64,8 @@ def collect_radar(cache_path: Path | None = None, cache_ttl_sec: int = 600) -> d
 
     vix_val: float | None = None
     try:
-        lines = [ln.strip() for ln in _fetch_text(CBOE_VIX_CSV).splitlines() if ln.strip() and not ln.startswith("DATE")]
+        raw_lines = _fetch_text(CBOE_VIX_CSV).splitlines()
+        lines = [ln.strip() for ln in raw_lines if ln.strip() and not ln.startswith("DATE")]
         if lines:
             vix_val = round(float(lines[-1].split(",")[4]), 2)
     except Exception:

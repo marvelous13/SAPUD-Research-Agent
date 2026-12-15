@@ -67,6 +67,8 @@ def test_rejects_duplicate_portfolio_overlap() -> None:
     ov = evaluate_portfolio_overlap(ts, [dup_ts], window_seconds=900)
     assert ov >= 0.70
 
-    verdict = gate.evaluate("CANDIDATE_DUP", _healthy_r_series(160), entry_timestamps=ts, existing_portfolios_ts=[dup_ts])
+    verdict = gate.evaluate(
+        "CANDIDATE_DUP", _healthy_r_series(160), entry_timestamps=ts, existing_portfolios_ts=[dup_ts]
+    )
     assert verdict.passed is False
     assert any("PORTFOLIO_DUPLICATE" in msg for msg in verdict.rejection_reasons)
