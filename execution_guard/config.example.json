@@ -1,0 +1,34 @@
+{
+  "environment": "EXAMPLE_LIVE_PRODUCTION",
+  "execution_mode": "DRY_RUN_LOCKED",
+  "expected_login": 0,
+  "expected_server_prefix": "YourBroker-Live",
+  "symbol_map": {
+    "XAUUSD": "XAUUSDc",
+    "EURUSD": "EURUSDc"
+  },
+  "risk_governance": {
+    "risk_per_trade_pct": 0.01,
+    "max_open_portfolio_risk_pct": 0.08,
+    "max_spread_usd_guard": 0.65,
+    "enforce_live_account_guard": true
+  },
+  "regime_router": {
+    "enabled": true,
+    "reference_symbol": "XAUUSD",
+    "h4_ker_period": 20,
+    "h1_ker_period": 48,
+    "threshold": 0.25,
+    "shadow_log_enabled": true,
+    "all_weather_magics": [1001],
+    "trend_only_magics": [2001]
+  },
+  "approved_whitelist": [
+    {
+      "id": "DEMO_STRATEGY_1",
+      "magic": 1001,
+      "role": "ALL_WEATHER",
+      "approved": true
+    }
+  ]
+}

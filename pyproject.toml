@@ -1,0 +1,17 @@
+[project]
+name = "sapud-research-agent"
+version = "1.0.0"
+description = "Autonomous AI Quant Research Governance, Deterministic Validation Gates & Isolated Execution Proxy Architecture"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "pandas>=2.2,<3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"

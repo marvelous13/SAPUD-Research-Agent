@@ -1,0 +1,47 @@
+name: CI — Lint, Unit Tests & Secret Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest ruff
+
+      - name: Lint with Ruff
+        run: ruff check validation_gates execution_guard ops_supervisor agent_bridge tests
+
+      - name: Run Offline Pytest Suite
+        run: pytest -v
+
+      - name: Zero-Secret & Zero-Hardcoded-Path Gate
+        run: |
+          python -c "
+          import pathlib, re, sys
+          bad = [
+              re.compile(r'\b\d{8,10}:[A-Za-z0-9_-]{30,}\b'),
+              re.compile(r'\b(ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})\b'),
+              re.compile(r'C:[\\\\/]+Users[\\\\/]+Administrator', re.I),
+          ]
+          for p in pathlib.Path('.').rglob('*.py'):
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              for rx in bad:
+                  if rx.search(txt):
+                      print('SECRET/PATH VIOLATION:', p)
+                      sys.exit(1)
+          print('ZERO SECRET / PATH VIOLATIONS!')
+          "
