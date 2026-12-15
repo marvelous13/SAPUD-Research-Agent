@@ -1,8 +1,6 @@
 """Offline unit tests for deterministic AI strategy validation gates."""
 from __future__ import annotations
 
-import numpy as np
-
 from validation_gates import AuditConfig, StrategyAuditGate, evaluate_portfolio_overlap
 
 
