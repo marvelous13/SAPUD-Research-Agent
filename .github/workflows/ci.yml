@@ -23,10 +23,13 @@ jobs:
           pip install -r requirements.txt pytest ruff
 
       - name: Lint with Ruff
-        run: ruff check validation_gates execution_guard ops_supervisor agent_bridge tests
+        run: ruff check validation_gates execution_guard ops_supervisor agent_bridge tests demo_pipeline.py
 
       - name: Run Offline Pytest Suite
         run: pytest -v
+
+      - name: Run End-to-End Closed-Loop Demo
+        run: python demo_pipeline.py
 
       - name: Zero-Secret & Zero-Hardcoded-Path Gate
         run: |

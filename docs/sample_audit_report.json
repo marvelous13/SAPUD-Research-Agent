@@ -1,0 +1,91 @@
+{
+  "stage_1_llm_contract_and_ast": {
+    "queue_ok": true,
+    "contract_ok": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "valid_json": true,
+        "passed": false,
+        "errors": [
+          "Line 2 [LOOKAHEAD_NEGATIVE_SHIFT]: Negative shift (-1) reads future bars and introduces lookahead bias.",
+          "Line 3 [FORBIDDEN_SESSION_FILTER]: Hour-of-day session filter detected (violates Zero Session Filter mandate; only 04:00-05:15 rollover blackout is permitted).",
+          "Line 3 [FORBIDDEN_SESSION_FILTER]: Hour-of-day session filter detected (violates Zero Session Filter mandate; only 04:00-05:15 rollover blackout is permitted)."
+        ]
+      },
+      {
+        "attempt": 2,
+        "valid_json": true,
+        "passed": true,
+        "errors": []
+      }
+    ],
+    "approved_strategy_id": "TOY_TREND_V1"
+  },
+  "stage_2_validation_gates": {
+    "AI_Candidate_OutlierTrap": {
+      "passed": false,
+      "strategy_id": "AI_Candidate_OutlierTrap",
+      "total_trades": 160,
+      "is_pf": 1.173,
+      "oos_pf": 1.487,
+      "full_pf": 1.265,
+      "trimmed_pf": 0.718,
+      "top5_outlier_share": 2.2754,
+      "max_dd_r": 10.3,
+      "recovery_factor": 2.626,
+      "net_r": 27.05,
+      "max_overlap_ratio": 0.0,
+      "plateau_pass_ratio": 0.4,
+      "rejection_reasons": [
+        "TRIMMED_EDGE_FAIL: Trimmed_PF=0.72 < 1.20",
+        "OUTLIER_ILLUSION: Top5_Share=227.5% > 40%",
+        "LOW_RECOVERY: RF=2.63x < 3.0x",
+        "PARAMETER_CLIFF: Plateau=40.0% < 50%"
+      ]
+    },
+    "AI_Candidate_OOSCliff": {
+      "passed": false,
+      "strategy_id": "AI_Candidate_OOSCliff",
+      "total_trades": 160,
+      "is_pf": 2.005,
+      "oos_pf": 0.494,
+      "full_pf": 1.371,
+      "trimmed_pf": 1.362,
+      "top5_outlier_share": 0.386,
+      "max_dd_r": 18.6,
+      "recovery_factor": 1.616,
+      "net_r": 30.05,
+      "max_overlap_ratio": 0.0,
+      "plateau_pass_ratio": 0.4,
+      "rejection_reasons": [
+        "OOS_DECAY: OOS_PF=0.49 < 1.20",
+        "DRAWDOWN_BREACH: MaxDD=18.60R > 12.0R",
+        "LOW_RECOVERY: RF=1.62x < 3.0x",
+        "PARAMETER_CLIFF: Plateau=40.0% < 50%"
+      ]
+    },
+    "AI_Candidate_ToyTrend": {
+      "passed": true,
+      "strategy_id": "AI_Candidate_ToyTrend",
+      "total_trades": 160,
+      "is_pf": 1.536,
+      "oos_pf": 2.121,
+      "full_pf": 1.692,
+      "trimmed_pf": 1.696,
+      "top5_outlier_share": 0.2415,
+      "max_dd_r": 6.0,
+      "recovery_factor": 9.108,
+      "net_r": 54.65,
+      "max_overlap_ratio": 0.0,
+      "plateau_pass_ratio": 0.72,
+      "rejection_reasons": []
+    }
+  },
+  "stage_3_broker_proxy_guardrails": {
+    "choppy_trend_only_result": "BLOCKED_KER_SIDEWAYS(H4=0.00,H1=0.00)",
+    "wide_spread_3digit_result": "BLOCKED_SPREAD_SPIKE(0.8500>0.6500)",
+    "clean_trending_order_result": "Done (order=700001)",
+    "tca_logged": true
+  }
+}
