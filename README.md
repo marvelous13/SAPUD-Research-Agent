@@ -84,3 +84,9 @@ pytest -v
 - `tests/test_validation_gates.py`: Verifies mechanical rejection of **Outlier Illusion (`> 40%`)**, **Trimmed PF Collapse (`< 1.20`)**, **IS-to-OOS Decay Cliffs**, **Sparse Samples**, **Parameter Cliffs**, and **>= 50% Portfolio Overlap**, while passing robust candidates.
 - `tests/test_broker_proxy.py`: Verifies **Account/Server Lock**, **Magic Whitelist**, **DRY_RUN Kill Switch**, **2-digit vs 3-digit USD Spread Guard**, **8% Max Open Risk Cap**, **Strictly Closed-Bar (`start_pos=1`) Causal KER Routing + Shadow CSV Logging**, and **Millisecond TCA Logging**.
 - `tests/test_ops_and_bridge.py`: Verifies **Watchdog Auto-Restart & Alert Cooldown**, **US Macro/VIX Alert Classification**, and **Agent Queue Crash Isolation**.
+
+---
+
+## 4. Disclaimer
+
+This repository is published strictly for **software engineering, AI governance, and educational demonstration purposes**. It contains **no investment advice, no financial solicitation, no proprietary trading signals, and no guarantee of trading performance**. All demo benchmarks use synthetic data and mocked broker interfaces. Use at your own risk under the terms of the [MIT License](LICENSE).
